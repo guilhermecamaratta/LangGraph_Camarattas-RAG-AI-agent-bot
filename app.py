@@ -23,7 +23,6 @@ from docchat.embeddings import LocalEmbeddings
 from docchat.loaders import DocumentError
 from docchat.store import DocumentStore
 
-SAMPLE = Path(__file__).parent / "samples" / "guilherme_camaratta_resume.md"
 logger = logging.getLogger(__name__)
 _store_lock = Lock()
 
@@ -91,11 +90,6 @@ def delete_session(store: Store, session: Session) -> None:
 @app.post("/api/documents")
 def add_document(file: UploadFile, store: Store, session: Session) -> dict:
     return _add_file(store, session, Path(file.filename or "file").name, file.file.read())
-
-
-@app.post("/api/sample")
-def add_sample(store: Store, session: Session) -> dict:
-    return _add_file(store, session, SAMPLE.name, SAMPLE.read_bytes())
 
 
 def _add_file(store: DocumentStore, session: UUID, filename: str, data: bytes) -> dict:

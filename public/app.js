@@ -1,7 +1,6 @@
 // Everything from users or the AI is added as text nodes, never as HTML, so it cannot run scripts.
 
 const MAX_FILE_MB = 4; // Same limit as docchat/config.py.
-const SAMPLE_NAME = "guilherme_camaratta_resume.md";
 
 const $ = (id) => document.getElementById(id);
 let files = [];
@@ -40,10 +39,7 @@ function render(uploading = "") {
   $("question").disabled = files.length === 0;
   $("question").placeholder = files.length ? "Ask about your documents" : "Add a document to start";
   $("send").disabled = !ready;
-  $("sample").hidden = files.length > 0;
-  $("sample").disabled = busy;
   $("files").disabled = busy;
-  $("suggestions").hidden = started || !files.includes(SAMPLE_NAME);
   $("welcome").hidden = started;
   $("reset").hidden = files.length === 0 || busy;
 }
@@ -212,10 +208,6 @@ for (const type of ["dragover", "dragleave", "drop"]) {
     if (type === "drop") addFiles([...event.dataTransfer.files]);
   });
 }
-$("sample").addEventListener("click", () => addDocument(SAMPLE_NAME, "/api/sample"));
-$("suggestions").addEventListener("click", (event) => {
-  if (event.target.matches("button")) ask(event.target.textContent);
-});
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (busy) return;

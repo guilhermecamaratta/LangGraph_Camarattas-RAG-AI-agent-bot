@@ -49,17 +49,17 @@ def test_upload_ask_reload_and_delete(visit):
 
 
 def test_visitors_are_separate(visit):
-    visit().post("/api/sample")
+    visit().post("/api/documents", files={"file": ("a.txt", b"a document")})
 
     assert visit().get("/api/session").json()["files"] == []
 
 
 def test_daily_cleanup_deletes_only_expired_files(visit, monkeypatch):
     client = visit()
-    client.post("/api/sample")
+    client.post("/api/documents", files={"file": ("a.txt", b"a document")})
 
     assert client.get("/api/cleanup").status_code == 204
-    assert client.get("/api/session").json()["files"] == ["guilherme_camaratta_resume.md"]
+    assert client.get("/api/session").json()["files"] == ["a.txt"]
 
     monkeypatch.setattr(config, "SESSION_HOURS", 0)
     client.get("/api/cleanup")
