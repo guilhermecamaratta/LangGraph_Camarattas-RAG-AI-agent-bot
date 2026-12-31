@@ -85,8 +85,9 @@ CHAT_MODEL=openai:gpt-6-luna
 OPENAI_API_KEY=your-key
 ```
 
-If the Gemini model fails, for example because it is overloaded, the agent uses a second Gemini
-model. Set `FALLBACK_CHAT_MODEL` to choose it.
+If the Gemini model fails, for example because it is overloaded or its free quota is used up, the
+agent tries a second Gemini model and then, if `OPENAI_API_KEY` is set, an OpenAI model (paid).
+Set `FALLBACK_CHAT_MODELS` to choose them, separated by commas.
 
 ## See the graph in LangSmith Studio
 

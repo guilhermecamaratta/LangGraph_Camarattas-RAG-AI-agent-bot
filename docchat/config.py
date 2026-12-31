@@ -9,10 +9,13 @@ load_dotenv()
 # "provider:model", the format LangChain's init_chat_model expects. To use OpenAI instead, set this
 # to "openai:<model>" and provide OPENAI_API_KEY.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "google_genai:gemini-3.5-flash-lite")
-# Used when CHAT_MODEL fails, for example when the provider is overloaded. Empty disables it.
-FALLBACK_CHAT_MODEL = os.getenv(
-    "FALLBACK_CHAT_MODEL",
-    "google_genai:gemini-3.1-flash-lite" if CHAT_MODEL.startswith("google_genai:") else "",
+# Tried in this order when CHAT_MODEL fails, for example when the provider is overloaded or its
+# quota is used up. A model whose provider has no API key is skipped. Empty disables them.
+FALLBACK_CHAT_MODELS = os.getenv(
+    "FALLBACK_CHAT_MODELS",
+    "google_genai:gemini-3.1-flash-lite,openai:gpt-6-luna"
+    if CHAT_MODEL.startswith("google_genai:")
+    else "",
 )
 
 _API_KEYS = {"google_genai": "GOOGLE_API_KEY", "openai": "OPENAI_API_KEY"}
@@ -36,9 +39,9 @@ HISTORY_MESSAGES = 10
 SESSION_HOURS = 24
 
 
-def get_api_key() -> str | None:
-    """Return the key of the provider that CHAT_MODEL uses."""
-    provider = CHAT_MODEL.partition(":")[0]
+def get_api_key(model: str | None = None) -> str | None:
+    """Return the key of the provider of `model`, which is CHAT_MODEL by default."""
+    provider = (model or CHAT_MODEL).partition(":")[0]
     return os.getenv(_API_KEYS[provider]) or None
 
 

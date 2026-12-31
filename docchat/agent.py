@@ -13,13 +13,18 @@ from docchat.store import DocumentStore
 
 
 def create_chat_model(api_key: str) -> BaseChatModel:
-    """Return CHAT_MODEL, backed by FALLBACK_CHAT_MODEL. Both must be of the same provider."""
-    model, *fallbacks = [
-        init_chat_model(name, api_key=api_key, timeout=60, max_retries=2)
-        for name in (config.CHAT_MODEL, config.FALLBACK_CHAT_MODEL)
-        if name
+    """Return CHAT_MODEL, which uses `api_key`, backed by FALLBACK_CHAT_MODELS."""
+    fallbacks = [
+        _init_model(name, key)
+        for name in config.FALLBACK_CHAT_MODELS.split(",")
+        if name and (key := config.get_api_key(name))
     ]
+    model = _init_model(config.CHAT_MODEL, api_key)
     return model.with_fallbacks(fallbacks) if fallbacks else model
+
+
+def _init_model(name: str, api_key: str) -> BaseChatModel:
+    return init_chat_model(name, api_key=api_key, timeout=60, max_retries=2)
 
 
 class DocumentAgent:
