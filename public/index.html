@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camaratta's RAG AI Agent Bot</title>
+  <meta name="description" content="Upload your documents and chat with an AI agent that answers from them and shows its sources.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside>
+    <h2>Documents</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="files" accept=".pdf,.docx,.txt,.md" multiple>
+      <strong>Add files</strong>
+      <span>PDF, Word, TXT, or Markdown, up to 4 MB each</span>
+    </label>
+    <ul id="file-list" aria-label="Your documents"></ul>
+    <p class="alert" id="file-error" role="alert" hidden></p>
+    <p class="note">
+      Files are deleted after 24 hours. The passages the agent reads are sent to an AI provider,
+      which may use them to improve its products. Do not upload confidential documents.
+    </p>
+    <button type="button" class="link" id="reset" hidden>Delete my files and chat</button>
+  </aside>
+
+  <main>
+    <header>
+      <h1>Camaratta's <mark>RAG AI</mark> Agent Bot</h1>
+      <p>Give it your documents and ask anything about them. The agent finds the relevant passages
+        and shows you where each answer came from.</p>
+    </header>
+
+    <section id="welcome">
+      <button type="button" class="primary" id="sample">Try it with a sample document</button>
+      <div id="suggestions" hidden>
+        <button type="button">How many vacation days do I get, and do they expire?</button>
+        <button type="button">Can I work from another country?</button>
+        <button type="button">What should I do if my laptop is stolen?</button>
+      </div>
+    </section>
+
+    <section id="messages" aria-live="polite"></section>
+
+    <form id="form">
+      <input id="question" type="text" maxlength="2000" autocomplete="off" disabled
+        aria-label="Your question" placeholder="Add a document to start">
+      <button type="submit" class="primary" id="send" disabled>Ask</button>
+    </form>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

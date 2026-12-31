@@ -1,0 +1,47 @@
+[project]
+name = "camarattas-rag-ai-agent-bot"
+version = "0.2.0"
+description = "Upload your documents and chat with an AI agent that answers from them, with sources."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.170",
+    "langchain>=1.7",
+    "langchain-google-genai>=4.6",
+    "langchain-openai>=1.0",
+    "langchain-text-splitters>=1.2",
+    "langgraph-checkpoint-postgres>=3.3",
+    "numpy>=2.0",
+    "onnxruntime>=1.30",
+    "psycopg[binary,pool]>=3.3",
+    "pypdf>=6.0",
+    "python-docx>=1.2",
+    "python-dotenv>=1.2",
+    "python-multipart>=0.0.30",
+    "tokenizers>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "pgserver>=0.1.4",
+    "pytest>=9.0",
+    "ruff>=0.17",
+    "uvicorn>=0.40",
+]
+
+[tool.uv]
+package = false
+
+[tool.vercel]
+entrypoint = "app:app"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

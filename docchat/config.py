@@ -1,0 +1,36 @@
+"""Settings in one place. Values that change per deployment come from the environment."""
+
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# "provider:model", the format LangChain's init_chat_model expects. To use OpenAI instead, set this
+# to "openai:<model>" and provide OPENAI_API_KEY.
+CHAT_MODEL = os.getenv("CHAT_MODEL", "google_genai:gemini-3.5-flash-lite")
+
+_API_KEYS = {"google_genai": "GOOGLE_API_KEY", "openai": "OPENAI_API_KEY"}
+
+# Chunks are measured in characters. The embedding model reads up to 512 tokens.
+CHUNK_SIZE = 900
+CHUNK_OVERLAP = 150
+SEARCH_RESULTS = 6
+
+# Vercel rejects requests above 4.5 MB, so files must stay a little under that.
+MAX_FILE_MB = 4
+MAX_CHUNKS_PER_SESSION = 1000
+MAX_MODEL_CALLS_PER_QUESTION = 6
+
+# Documents and conversations are deleted after this time.
+SESSION_HOURS = 24
+
+
+def get_api_key() -> str | None:
+    """Return the key of the provider that CHAT_MODEL uses."""
+    provider = CHAT_MODEL.partition(":")[0]
+    return os.getenv(_API_KEYS[provider]) or None
+
+
+def get_database_url() -> str | None:
+    return os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or None
