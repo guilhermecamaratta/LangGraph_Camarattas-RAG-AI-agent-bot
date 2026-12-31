@@ -6,7 +6,7 @@ answer from your own documents. It is built in **Python** with the **LangGraph**
 
 Upload your documents, ask questions in plain language, and get answers with their sources.
 
-**[Try it live](https://camarattas-rag-ai-agent-bot.vercel.app)**, with your own files or the sample document.
+**[Try it live: https://camarattas-rag-ai-agent-bot.vercel.app/](https://camarattas-rag-ai-agent-bot.vercel.app/)**, with your own files or the sample document.
 
 ![The app answering a question about a sample employee handbook, with its sources highlighted](docs/screenshot.png)
 
