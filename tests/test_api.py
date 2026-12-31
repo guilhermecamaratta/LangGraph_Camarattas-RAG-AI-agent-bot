@@ -59,7 +59,7 @@ def test_daily_cleanup_deletes_only_expired_files(visit, monkeypatch):
     client.post("/api/sample")
 
     assert client.get("/api/cleanup").status_code == 204
-    assert client.get("/api/session").json()["files"] == ["employee_handbook.md"]
+    assert client.get("/api/session").json()["files"] == ["guilherme_camaratta_resume.md"]
 
     monkeypatch.setattr(config, "SESSION_HOURS", 0)
     client.get("/api/cleanup")

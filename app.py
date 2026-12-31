@@ -23,7 +23,7 @@ from docchat.embeddings import LocalEmbeddings
 from docchat.loaders import DocumentError
 from docchat.store import DocumentStore
 
-SAMPLE = Path(__file__).parent / "samples" / "employee_handbook.md"
+SAMPLE = Path(__file__).parent / "samples" / "guilherme_camaratta_resume.md"
 logger = logging.getLogger(__name__)
 _store_lock = Lock()
 

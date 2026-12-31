@@ -6,9 +6,9 @@ answer from your own documents. It is built in **Python** with the **LangGraph**
 
 Upload your documents, ask questions in plain language, and get answers with their sources.
 
-**[Try it live: https://camarattas-rag-ai-agent-bot.vercel.app/](https://camarattas-rag-ai-agent-bot.vercel.app/)**, with your own files or the sample document.
+**[Try it live: https://camarattas-rag-ai-agent-bot.vercel.app/](https://camarattas-rag-ai-agent-bot.vercel.app/)**, with your own files, or ask about the author's experience using his resume, which is included.
 
-![The app answering a question about a sample employee handbook, with its sources highlighted](docs/screenshot.png)
+![The app answering a question about the author's resume, with its sources highlighted](docs/screenshot.png)
 
 Instead of running one fixed search per question, the agent decides what to look for, checks whether
 the results are enough, searches again if they are not, and says when the documents do not contain
@@ -27,26 +27,12 @@ the answer.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Uploaded file] --> B[Extract text] --> C[Split into chunks] --> D[Turn into vectors]
-    D --> E[(PostgreSQL<br/>with pgvector)]
-    E <--> F[Agent]
-    Q[Question] --> F --> R[Answer with sources]
-```
+![Uploaded files are split into chunks, turned into vectors, and stored in PostgreSQL, where the agent searches them to answer questions](docs/how-it-works.png)
 
 The agent is a [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) graph, defined
 in `docchat/graph.py`:
 
-```mermaid
-flowchart LR
-    START([start]) --> understand
-    understand -- one query per part --> search
-    understand -- greeting or unclear --> reply --> END1([end])
-    search --> review
-    review -- something is missing --> search
-    review -- enough --> answer --> END2([end])
-```
+![The LangGraph graph: understand, search, review, and answer, with a reply node for greetings and unclear questions](docs/agent-graph.png)
 
 | Node | What it does | Calls the AI model |
 |---|---|---|
@@ -143,8 +129,3 @@ may use them to improve its products, so do not upload confidential documents.
 - [ ] Hybrid search (meaning and keywords)
 - [ ] Spreadsheets, answered with SQL
 - [ ] Evaluation with a set of questions and known answers
-
-## Credits
-
-Inspired by [Agentic RAG for Dummies](https://github.com/GiovanniPasq/agentic-rag-for-dummies) by
-Giovanni Pasqualino.

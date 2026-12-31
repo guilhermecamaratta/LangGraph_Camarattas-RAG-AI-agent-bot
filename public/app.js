@@ -1,7 +1,7 @@
 // Everything from users or the AI is added as text nodes, never as HTML, so it cannot run scripts.
 
 const MAX_FILE_MB = 4; // Same limit as docchat/config.py.
-const SAMPLE_NAME = "employee_handbook.md";
+const SAMPLE_NAME = "guilherme_camaratta_resume.md";
 
 const $ = (id) => document.getElementById(id);
 let files = [];
