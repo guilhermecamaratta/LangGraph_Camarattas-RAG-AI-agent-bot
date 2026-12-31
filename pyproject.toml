@@ -1,7 +1,7 @@
 [project]
 name = "camarattas-rag-ai-agent-bot"
 version = "0.2.0"
-description = "Upload your documents and chat with an AI agent that answers from them, with sources."
+description = "Educational RAG agent in Python with LangGraph and PostgreSQL as the vector database."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

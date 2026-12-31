@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Camaratta's RAG AI Agent Bot</title>
-  <meta name="description" content="Upload your documents and chat with an AI agent that answers from them and shows its sources.">
+  <meta name="description" content="An educational AI agent project: Retrieval-Augmented Generation (RAG) in Python with LangGraph and PostgreSQL as the vector database.">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +31,10 @@
   <main>
     <header>
       <h1>Camaratta's <mark>RAG AI</mark> Agent Bot</h1>
-      <p>Give it your documents and ask anything about them. The agent finds the relevant passages
-        and shows you where each answer came from.</p>
+      <p>An educational project that shows how an AI agent uses
+        <strong>Retrieval-Augmented Generation (RAG)</strong> to answer from your own documents.
+        Built in <strong>Python</strong> with the <strong>LangGraph</strong> framework and
+        <strong>PostgreSQL</strong> as its <strong>vector database</strong>.</p>
     </header>
 
     <section id="welcome">
@@ -42,6 +44,26 @@
         <button type="button">Can I work from another country?</button>
         <button type="button">What should I do if my laptop is stolen?</button>
       </div>
+
+      <h2>How the agent uses your files</h2>
+      <ol class="steps">
+        <li>
+          <h3>Your files are saved</h3>
+          <p>The app splits their text into short passages and stores them in PostgreSQL. Each one
+            gets a vector: a list of numbers that represents its meaning.</p>
+        </li>
+        <li>
+          <h3>The agent searches</h3>
+          <p>When you ask a question, the LangGraph agent decides what to look for and retrieves the
+            passages closest in meaning.</p>
+        </li>
+        <li>
+          <h3>The AI answers</h3>
+          <p>The AI model reads those passages, answers from them, and cites the source. It is not
+            retrained: it looks up your documents each time.</p>
+        </li>
+      </ol>
+      <a href="https://github.com/guilhermecamaratta/LangGraph_Camarattas-RAG-AI-agent-bot">Study the code on GitHub</a>
     </section>
 
     <section id="messages" aria-live="polite"></section>

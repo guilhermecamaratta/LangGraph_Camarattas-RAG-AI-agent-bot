@@ -1,5 +1,9 @@
 # Camaratta's RAG AI Agent Bot
 
+An educational project that shows how an AI agent uses **Retrieval-Augmented Generation (RAG)** to
+answer from your own documents. It is built in **Python** with the **LangGraph** framework and uses
+**PostgreSQL** as its **vector database**.
+
 Upload your documents, ask questions in plain language, and get answers with their sources.
 
 **[Try it live](https://camarattas-rag-ai-agent-bot.vercel.app)**, with your own files or the sample document.

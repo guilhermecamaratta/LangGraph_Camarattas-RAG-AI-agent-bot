@@ -44,7 +44,7 @@ function render(uploading = "") {
   $("sample").disabled = busy;
   $("files").disabled = busy;
   $("suggestions").hidden = started || !files.includes(SAMPLE_NAME);
-  $("welcome").hidden = $("sample").hidden && $("suggestions").hidden;
+  $("welcome").hidden = started;
   $("reset").hidden = files.length === 0 || busy;
 }
 
