@@ -99,3 +99,19 @@ def test_ai_errors_do_not_leak_details(visit, monkeypatch):
 
     assert event["type"] == "error"
     assert "secret-key" not in event["text"]
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [("429 RESOURCE_EXHAUSTED", "quota"), ("503 UNAVAILABLE", "overloaded")],
+)
+def test_ai_errors_say_what_happened(visit, monkeypatch, error, expected):
+    class FailingModel(type(scripted())):
+        def with_structured_output(self, *args, **kwargs):
+            raise RuntimeError(error)
+
+    monkeypatch.setattr(api, "create_chat_model", lambda key: FailingModel(messages=iter([])))
+
+    [event] = ask(visit())
+
+    assert expected in event["text"]

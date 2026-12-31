@@ -85,6 +85,28 @@ CHAT_MODEL=openai:gpt-6-luna
 OPENAI_API_KEY=your-key
 ```
 
+If the Gemini model fails, for example because it is overloaded, the agent uses a second Gemini
+model. Set `FALLBACK_CHAT_MODEL` to choose it.
+
+## See the graph in LangSmith Studio
+
+[Studio](https://docs.langchain.com/oss/python/langgraph/studio) draws the graph, runs it step by
+step, and shows the state after each node. It needs a free LangSmith account. Add to your `.env`:
+
+```
+LANGSMITH_API_KEY=your-key
+```
+
+Then run:
+
+```bash
+uv run langgraph dev --allow-blocking
+```
+
+Studio runs on a local database that contains only the sample document, and the page reloads when
+you save the code. If your account is not in the default US region, also set `LANGSMITH_ENDPOINT` in
+`.env` and pass `--studio-url` with your region's address.
+
 ## Deploy to Vercel
 
 1. Import this repository in Vercel.

@@ -8,12 +8,18 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 
 from docchat import config
-from docchat.graph import build_graph, new_question
+from docchat.graph import build_graph
 from docchat.store import DocumentStore
 
 
 def create_chat_model(api_key: str) -> BaseChatModel:
-    return init_chat_model(config.CHAT_MODEL, api_key=api_key, timeout=60, max_retries=3)
+    """Return CHAT_MODEL, backed by FALLBACK_CHAT_MODEL. Both must be of the same provider."""
+    model, *fallbacks = [
+        init_chat_model(name, api_key=api_key, timeout=60, max_retries=2)
+        for name in (config.CHAT_MODEL, config.FALLBACK_CHAT_MODEL)
+        if name
+    ]
+    return model.with_fallbacks(fallbacks) if fallbacks else model
 
 
 class DocumentAgent:
@@ -27,7 +33,9 @@ class DocumentAgent:
         """Yield what happens while answering: steps, searches, passages, and pieces of text."""
         # "messages" streams text as the model writes it; "updates" reports each finished node.
         for mode, event in self._graph.stream(
-            new_question(question), self._config, stream_mode=["messages", "updates"]
+            {"messages": [HumanMessage(question)]},
+            self._config,
+            stream_mode=["messages", "updates"],
         ):
             if mode == "messages":
                 message, metadata = event

@@ -6,7 +6,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 300,
-      "excludeFiles": "{tests/**,docs/**,public/**,.cache/**,dev.py}"
+      "excludeFiles": "{tests/**,docs/**,public/**,.cache/**,dev.py,studio.py,langgraph.json}"
     }
   }
 }

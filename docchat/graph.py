@@ -102,18 +102,6 @@ class State(MessagesState):
     passages: Annotated[list[Passage], add_passages]
 
 
-def new_question(text: str) -> dict:
-    """The input for one run of the graph. It clears what the previous question left behind."""
-    return {
-        "messages": [HumanMessage(text)],
-        "queries": [],
-        "previous_queries": [],
-        "rounds": 0,
-        "reply": "",
-        "passages": None,
-    }
-
-
 class SearchInput(TypedDict):
     query: str
 
@@ -137,6 +125,10 @@ class Nodes:
         if not queries and not plan.reply:
             queries = [plan.question]
         return {
+            # Clear what the previous question left behind.
+            "previous_queries": [],
+            "rounds": 0,
+            "passages": None,
             "language": plan.language,
             "question": plan.question,
             "queries": queries,
@@ -224,9 +216,12 @@ def _searches(state: State) -> list[Send]:
     return [Send("search", {"query": query}) for query in state["queries"]]
 
 
-def build_graph(model: BaseChatModel, store: DocumentStore, session: UUID) -> CompiledStateGraph:
+def build_graph(
+    model: BaseChatModel, store: DocumentStore, session: UUID, persist: bool = True
+) -> CompiledStateGraph:
     nodes = Nodes(model, store, session)
-    graph = StateGraph(State)
+    # A run only needs the new message. The nodes fill in the rest of the state.
+    graph = StateGraph(State, input_schema=MessagesState)
 
     graph.add_node("understand", nodes.understand)
     graph.add_node("reply", nodes.reply)
@@ -243,4 +238,5 @@ def build_graph(model: BaseChatModel, store: DocumentStore, session: UUID) -> Co
 
     # The checkpointer saves the state in Postgres after each step. The next question continues the
     # same conversation, even if another server instance handles it.
-    return graph.compile(checkpointer=store.checkpointer)
+    # LangGraph Studio brings its own checkpointer, so it builds the graph with persist=False.
+    return graph.compile(checkpointer=store.checkpointer if persist else None)

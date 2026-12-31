@@ -113,6 +113,16 @@ def clean_up(store: Store) -> None:
     store.delete_expired_sessions()
 
 
+def _describe_failure(error: Exception) -> str:
+    """Tell the visitor why there is no answer, without repeating the error itself."""
+    details = str(error)
+    if "RESOURCE_EXHAUSTED" in details or "429" in details:
+        return "The free quota of the AI service is used up for now. Please try again later."
+    if "UNAVAILABLE" in details or "503" in details:
+        return "The AI model is overloaded right now. Please try again in a moment."
+    return "The AI service could not answer. Please try again."
+
+
 @app.post("/api/chat")
 def chat(body: Question, agent: Agent) -> StreamingResponse:
     """Stream the answer as one JSON object per line."""
@@ -121,10 +131,9 @@ def chat(body: Question, agent: Agent) -> StreamingResponse:
         try:
             for event in agent.ask(body.question):
                 yield json.dumps(event) + "\n"
-        except Exception:
+        except Exception as error:
             # The details go to the server log only: they could include private data.
             logger.exception("The agent failed to answer")
-            message = "The AI service could not answer. Its free quota may be used up for now."
-            yield json.dumps({"type": "error", "text": message}) + "\n"
+            yield json.dumps({"type": "error", "text": _describe_failure(error)}) + "\n"
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")

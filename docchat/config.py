@@ -9,6 +9,11 @@ load_dotenv()
 # "provider:model", the format LangChain's init_chat_model expects. To use OpenAI instead, set this
 # to "openai:<model>" and provide OPENAI_API_KEY.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "google_genai:gemini-3.5-flash-lite")
+# Used when CHAT_MODEL fails, for example when the provider is overloaded. Empty disables it.
+FALLBACK_CHAT_MODEL = os.getenv(
+    "FALLBACK_CHAT_MODEL",
+    "google_genai:gemini-3.1-flash-lite" if CHAT_MODEL.startswith("google_genai:") else "",
+)
 
 _API_KEYS = {"google_genai": "GOOGLE_API_KEY", "openai": "OPENAI_API_KEY"}
 
