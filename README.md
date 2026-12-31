@@ -2,6 +2,10 @@
 
 Upload your documents, ask questions in plain language, and get answers with their sources.
 
+**[Try it live](https://camarattas-rag-ai-agent-bot.vercel.app)**, with your own files or the sample document.
+
+![The app answering a question about a sample employee handbook, with its sources highlighted](docs/screenshot.png)
+
 Instead of running one fixed search per question, an AI agent decides what to look for. It can
 rephrase the query, search again when the results are not enough, and say when the documents do not
 contain the answer.
@@ -69,9 +73,9 @@ OPENAI_API_KEY=your-key
 ## Deploy to Vercel
 
 1. Import this repository in Vercel.
-2. In the project's **Storage** tab, add a Neon Postgres database.
-3. In **Settings > Environment Variables**, add the same AI variables as in your `.env` file. Check
-   that the database integration created `DATABASE_URL` or `POSTGRES_URL`.
+2. Create a Postgres database on [Neon](https://neon.com) and copy its pooled connection string.
+3. In **Settings > Environment Variables**, add that string as `DATABASE_URL`, along with the same AI
+   variables as in your `.env` file.
 4. Redeploy. The app creates its tables on the first visit.
 
 ## Tests
