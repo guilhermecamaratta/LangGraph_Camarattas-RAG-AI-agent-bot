@@ -160,7 +160,7 @@ header p { max-width: 42rem; margin: 0 0 2rem; font-size: 1.1rem; color: var(--i
 .status { color: var(--ink-soft); animation: pulse 1.2s ease-in-out infinite alternate; }
 details { margin-top: 0.5rem; border-top: 1px solid var(--line); }
 summary { padding: 0.6rem 0; color: var(--ink-soft); cursor: pointer; }
-.searches { margin: 0 0 1rem; font-size: 0.95rem; }
+.searches { margin: 0 0 0.6rem; font-size: 0.95rem; }
 blockquote {
   margin: 0 0 1rem;
   padding: 0.2rem 0 0.2rem 1rem;

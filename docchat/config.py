@@ -15,12 +15,17 @@ _API_KEYS = {"google_genai": "GOOGLE_API_KEY", "openai": "OPENAI_API_KEY"}
 # Chunks are measured in characters. The embedding model reads up to 512 tokens.
 CHUNK_SIZE = 900
 CHUNK_OVERLAP = 150
-SEARCH_RESULTS = 6
+SEARCH_RESULTS = 4
+NEIGHBOR_CHUNKS = 1
 
 # Vercel rejects requests above 4.5 MB, so files must stay a little under that.
 MAX_FILE_MB = 4
 MAX_CHUNKS_PER_SESSION = 1000
-MAX_MODEL_CALLS_PER_QUESTION = 6
+
+# Limits of the agent. Each question uses at most MAX_SEARCH_ROUNDS + 1 calls to the AI model.
+MAX_QUERIES = 3
+MAX_SEARCH_ROUNDS = 2
+HISTORY_MESSAGES = 10
 
 # Documents and conversations are deleted after this time.
 SESSION_HOURS = 24

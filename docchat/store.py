@@ -122,16 +122,52 @@ class DocumentStore:
         return [row["filename"] for row in rows]
 
     def search(
-        self, session: UUID, query: str, limit: int = config.SEARCH_RESULTS
+        self,
+        session: UUID,
+        query: str,
+        limit: int = config.SEARCH_RESULTS,
+        neighbors: int = config.NEIGHBOR_CHUNKS,
     ) -> list[Document]:
-        """Return the chunks closest in meaning to the query. `<=>` is the cosine distance."""
+        """Return the chunks closest in meaning to the query, in reading order.
+
+        The best chunk of each document is always a candidate. Otherwise, documents in the same
+        language as the query would hide the ones in other languages, because their text looks
+        closer to it.
+
+        Each one comes with its neighbors, because a list or an explanation often continues in the
+        next chunk, which may not resemble the query at all. `<=>` is the cosine distance.
+        """
         vector = str(self._embeddings.embed_query(query))
         with self._pool.connection() as connection:
             rows = connection.execute(
-                """SELECT filename, page, content
-                   FROM chunks JOIN documents ON documents.id = document_id
-                   WHERE session_id = %s ORDER BY embedding <=> %s::vector LIMIT %s""",
-                (session, vector, limit),
+                """WITH positioned AS (
+                       SELECT document_id, filename, page, content,
+                              embedding <=> %s::vector AS distance,
+                              row_number() OVER (
+                                  PARTITION BY document_id ORDER BY chunks.id
+                              ) AS place
+                       FROM chunks JOIN documents ON documents.id = document_id
+                       WHERE session_id = %s
+                   ), ranked AS (
+                       SELECT document_id, place, distance,
+                              row_number() OVER (ORDER BY distance) AS rank,
+                              row_number() OVER (
+                                  PARTITION BY document_id ORDER BY distance
+                              ) AS rank_in_document
+                       FROM positioned
+                   ), best AS (
+                       SELECT document_id, place FROM ranked
+                       WHERE rank <= %s OR rank_in_document = 1
+                       ORDER BY distance LIMIT %s
+                   )
+                   SELECT filename, page, content FROM positioned
+                   WHERE EXISTS (
+                       SELECT 1 FROM best
+                       WHERE best.document_id = positioned.document_id
+                         AND abs(best.place - positioned.place) <= %s
+                   )
+                   ORDER BY document_id, place""",
+                (vector, session, limit, 2 * limit, neighbors),
             ).fetchall()
         return [
             Document(row["content"], metadata={"source": row["filename"], "page": row["page"]})

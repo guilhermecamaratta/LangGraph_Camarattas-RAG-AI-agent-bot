@@ -107,6 +107,12 @@ def _add_file(store: DocumentStore, session: UUID, filename: str, data: bytes) -
     return {"files": store.list_files(session)}
 
 
+@app.get("/api/cleanup", status_code=204)
+def clean_up(store: Store) -> None:
+    """Called once a day by Vercel (see vercel.json). It only deletes what has expired."""
+    store.delete_expired_sessions()
+
+
 @app.post("/api/chat")
 def chat(body: Question, agent: Agent) -> StreamingResponse:
     """Stream the answer as one JSON object per line."""

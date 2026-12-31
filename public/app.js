@@ -122,11 +122,12 @@ function addMessage(role, text = "") {
   return message;
 }
 
-function sources(searches, passages) {
+function sources(steps, searches, passages) {
   const list = passages.map(({ source, text }) =>
     element("blockquote", {}, element("cite", { text: source }), element("p", { text })));
   return element("details", {},
     element("summary", { text: `How this was answered: ${passages.length} passages read` }),
+    element("p", { className: "searches", text: `Steps in the graph: ${steps.join(" → ")}` }),
     element("p", { className: "searches", text: `Searched for: ${searches.join("; ")}` }),
     ...list);
 }
@@ -156,6 +157,7 @@ async function ask(question) {
   render();
 
   let text = "";
+  const steps = [];
   const searches = [];
   const passages = new Map(); // By text, because two searches can find the same passage.
   const openSources = () => {
@@ -176,6 +178,9 @@ async function ask(question) {
       if (event.type === "text") {
         text += event.text;
         content.replaceChildren(...markdown(text, openSources));
+      } else if (event.type === "step") {
+        // Parallel searches count as one step.
+        if (steps.at(-1) !== event.name) steps.push(event.name);
       } else if (event.type === "search") {
         searches.push(event.query);
         status.textContent = `Searching for "${event.query}"...`;
@@ -188,7 +193,7 @@ async function ask(question) {
     message.append(element("p", { className: "alert", text: error.message }));
   }
   status.remove();
-  if (passages.size) message.append(sources(searches, [...passages.values()]));
+  if (passages.size) message.append(sources(steps, searches, [...passages.values()]));
   busy = false;
   render();
 }

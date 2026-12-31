@@ -3,9 +3,10 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
-from test_agent import scripted, search_call
+from test_agent import ENOUGH, plan, scripted
 
 import app as api
+from docchat import config
 
 
 @pytest.fixture
@@ -15,7 +16,7 @@ def visit(store, monkeypatch):
     monkeypatch.setattr(
         api,
         "create_chat_model",
-        lambda key: scripted(search_call("vacation"), AIMessage("25 days")),
+        lambda key: scripted(plan("vacation"), ENOUGH, AIMessage("25 days")),
     )
     api.app.dependency_overrides[api.get_store] = lambda: store
     yield lambda: TestClient(api.app)
@@ -33,7 +34,7 @@ def test_upload_ask_reload_and_delete(visit):
 
     upload = client.post("/api/documents", files={"file": ("a.txt", b"25 vacation days")})
     assert upload.json() == {"files": ["a.txt"]}
-    assert [event["type"] for event in ask(client)] == ["search", "passages", "text"]
+    assert {event["type"] for event in ask(client)} == {"step", "search", "passages", "text"}
 
     assert client.get("/api/session").json() == {
         "files": ["a.txt"],
@@ -51,6 +52,18 @@ def test_visitors_are_separate(visit):
     visit().post("/api/sample")
 
     assert visit().get("/api/session").json()["files"] == []
+
+
+def test_daily_cleanup_deletes_only_expired_files(visit, monkeypatch):
+    client = visit()
+    client.post("/api/sample")
+
+    assert client.get("/api/cleanup").status_code == 204
+    assert client.get("/api/session").json()["files"] == ["employee_handbook.md"]
+
+    monkeypatch.setattr(config, "SESSION_HOURS", 0)
+    client.get("/api/cleanup")
+    assert client.get("/api/session").json()["files"] == []
 
 
 def test_session_cookie_is_protected(visit):
@@ -77,7 +90,7 @@ def test_unusable_file_returns_the_reason(visit):
 
 def test_ai_errors_do_not_leak_details(visit, monkeypatch):
     class BrokenModel(type(scripted())):
-        def _generate(self, *args, **kwargs):
+        def with_structured_output(self, *args, **kwargs):
             raise RuntimeError("request with secret-key failed")
 
     monkeypatch.setattr(api, "create_chat_model", lambda key: BrokenModel(messages=iter([])))

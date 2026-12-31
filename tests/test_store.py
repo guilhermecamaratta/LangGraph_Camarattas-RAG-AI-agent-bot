@@ -11,9 +11,20 @@ def test_search_finds_the_right_file_and_page(store, session):
     store.add_file(session, "animals.pdf", make_pdf("Cats sleep all day", "Dogs love long walks"))
     store.add_file(session, "food.txt", b"Bread needs flour and water")
 
-    [best] = store.search(session, "dogs walks", limit=1)
+    found = store.search(session, "dogs walks", limit=1, neighbors=0)
 
-    assert best.metadata == {"source": "animals.pdf", "page": 2}
+    assert found[0].metadata == {"source": "animals.pdf", "page": 2}
+
+
+def test_every_document_contributes_its_best_chunk(store, session):
+    store.add_file(session, "long.pdf", make_pdf(*[f"vacation policy {i}" for i in range(6)]))
+    store.add_file(session, "other.pdf", make_pdf("Welcome", "The vacation has 25 days"))
+
+    found = store.search(session, "vacation policy", limit=3, neighbors=0)
+
+    sources = [(d.metadata["source"], d.metadata["page"]) for d in found]
+    assert len(sources) == 4
+    assert ("other.pdf", 2) in sources
 
 
 def test_visitors_do_not_see_each_others_documents(store, session):
@@ -50,7 +61,7 @@ def test_headings_stay_with_their_text(store, session):
     sections = [f"## Topic {i}\n\n" + f"detail{i} " * 60 for i in range(5)]
     store.add_file(session, "guide.md", "\n\n".join(sections).encode())
 
-    [best] = store.search(session, "detail3", limit=1)
+    [best] = store.search(session, "detail3", limit=1, neighbors=0)
 
     assert best.page_content.startswith("## Topic 3")
 
@@ -64,3 +75,12 @@ def test_only_expired_sessions_are_deleted(store, session, monkeypatch):
     monkeypatch.setattr(config, "SESSION_HOURS", 0)
     store.delete_expired_sessions()
     assert store.list_files(session) == []
+
+
+def test_search_includes_the_chunks_around_each_match(store, session):
+    pages = ["Intro", "The rights are listed here", "First, second", "Unrelated"]
+    store.add_file(session, "law.pdf", make_pdf(*pages))
+
+    found = store.search(session, "rights listed", limit=1, neighbors=1)
+
+    assert [document.metadata["page"] for document in found] == [1, 2, 3]
